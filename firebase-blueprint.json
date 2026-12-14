@@ -1,0 +1,420 @@
+{
+  "entities": {
+    "CloudTemplate": {
+      "title": "CloudTemplate",
+      "description": "Cloud-synced animated text overlay template available across devices without app updates.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Template display title."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["reels", "vlog", "lyrics", "promo", "quotes"],
+          "description": "Template category."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280,
+          "description": "Overlay text content."
+        },
+        "fontId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "animationId": {
+          "type": "string",
+          "enum": [
+            "typewriter",
+            "kinetic-pop",
+            "slide-up",
+            "neon-pulse",
+            "wave-bounce",
+            "glitch-cut",
+            "zoom-blur",
+            "karaoke-highlight"
+          ]
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["9:16", "16:9", "1:1"]
+        },
+        "textColor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "strokeColor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "strokeWidth": {
+          "type": "number"
+        },
+        "fontSize": {
+          "type": "number"
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "bgBoxEnabled": {
+          "type": "boolean"
+        },
+        "audioPresetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "text",
+        "fontId",
+        "animationId",
+        "aspectRatio",
+        "textColor",
+        "strokeColor",
+        "strokeWidth",
+        "fontSize",
+        "durationSec",
+        "bgBoxEnabled",
+        "audioPresetId",
+        "isPublic",
+        "authorId",
+        "authorName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreset": {
+      "title": "UserPreset",
+      "description": "Private user-saved overlay configuration.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        "fontId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "animationId": {
+          "type": "string",
+          "enum": [
+            "typewriter",
+            "kinetic-pop",
+            "slide-up",
+            "neon-pulse",
+            "wave-bounce",
+            "glitch-cut",
+            "zoom-blur",
+            "karaoke-highlight"
+          ]
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["9:16", "16:9", "1:1"]
+        },
+        "textColor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "strokeColor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "strokeWidth": {
+          "type": "number"
+        },
+        "fontSize": {
+          "type": "number"
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "bgBoxEnabled": {
+          "type": "boolean"
+        },
+        "audioPresetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "text",
+        "fontId",
+        "animationId",
+        "aspectRatio",
+        "textColor",
+        "strokeColor",
+        "strokeWidth",
+        "fontSize",
+        "durationSec",
+        "bgBoxEnabled",
+        "audioPresetId",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMotionTemplate": {
+      "title": "AdminMotionTemplate",
+      "description": "Custom HTML, CSS, and JavaScript text animation & motion effect bundle managed via Admin Panel for mobile WebView rendering.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["reels", "vlog", "lyrics", "promo", "quotes"]
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["9:16", "16:9", "1:1"]
+        },
+        "htmlCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "cssCode": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 16000
+        },
+        "jsCode": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 16000
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "aspectRatio",
+        "htmlCode",
+        "cssCode",
+        "jsCode",
+        "isPublic",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSubscriptionProfile": {
+      "title": "UserSubscriptionProfile",
+      "description": "Signed-up Google user account with 7-day free trial and admin-granted monthly subscription status.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "planType": {
+          "type": "string",
+          "enum": ["trial", "monthly_1", "monthly_2", "monthly_3", "expired"]
+        },
+        "planStatus": {
+          "type": "string",
+          "enum": ["active", "expired"]
+        },
+        "trialStartedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "planType",
+        "planStatus",
+        "trialStartedAt",
+        "expiresAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MaterialAsset": {
+      "title": "MaterialAsset",
+      "description": "Admin-uploaded background photo or visual design material for templates.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["photo", "material"]
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["9:16", "16:9", "1:1"]
+        },
+        "imageDataUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 350000
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "kind",
+        "aspectRatio",
+        "imageDataUrl",
+        "isPublic",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/templates/{templateId}": {
+      "schema": { "$ref": "#/entities/CloudTemplate" },
+      "description": "Cloud-synced overlay templates pushed dynamically without app updates."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSubscriptionProfile" },
+      "description": "User Google profile, 7-day trial window, and admin-managed monthly subscription."
+    },
+    "/users/{userId}/presets/{presetId}": {
+      "schema": { "$ref": "#/entities/UserPreset" },
+      "description": "User-owned private overlay presets."
+    },
+    "/admin_motion_templates/{templateId}": {
+      "schema": { "$ref": "#/entities/AdminMotionTemplate" },
+      "description": "Admin-authored HTML/CSS/JS motion templates for mobile WebView overlay playback."
+    },
+    "/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/MaterialAsset" },
+      "description": "Admin-uploaded background photos and materials usable across templates."
+    }
+  }
+}

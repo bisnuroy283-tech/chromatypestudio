@@ -1,0 +1,6 @@
+{
+  "name": "ChromaType Studio",
+  "description": "Create animated Bengali and English text overlays with real FFmpeg Green Screen and Transparent MP4 export for CapCut.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

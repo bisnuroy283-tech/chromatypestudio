@@ -1,0 +1,374 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'bisnuroy283@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidHex(val) {
+      return val is string && val.size() >= 4 && val.size() <= 16 && val.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['reels', 'vlog', 'lyrics', 'promo', 'quotes'];
+    }
+
+    function isValidAnimation(anim) {
+      return anim in [
+        'typewriter',
+        'kinetic-pop',
+        'slide-up',
+        'neon-pulse',
+        'wave-bounce',
+        'glitch-cut',
+        'zoom-blur',
+        'karaoke-highlight'
+      ];
+    }
+
+    function isValidAspectRatio(ratio) {
+      return ratio in ['9:16', '16:9', '1:1'];
+    }
+
+    function isValidPlanType(planType) {
+      return planType in ['trial', 'monthly_1', 'monthly_2', 'monthly_3', 'expired'];
+    }
+
+    function isValidPlanStatus(planStatus) {
+      return planStatus in ['active', 'expired'];
+    }
+
+    function isValidMaterialKind(kind) {
+      return kind in ['photo', 'material'];
+    }
+
+    function isValidTemplate(data) {
+      return data.keys().hasAll([
+        'title', 'category', 'text', 'fontId', 'animationId', 'aspectRatio',
+        'textColor', 'strokeColor', 'strokeWidth', 'fontSize', 'durationSec',
+        'bgBoxEnabled', 'audioPresetId', 'isPublic', 'authorId', 'authorName',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'category', 'text', 'fontId', 'animationId', 'aspectRatio',
+        'textColor', 'strokeColor', 'strokeWidth', 'fontSize', 'durationSec',
+        'bgBoxEnabled', 'audioPresetId', 'isPublic', 'authorId', 'authorName',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+      isValidCategory(data.category) &&
+      data.text is string && data.text.size() >= 1 && data.text.size() <= 280 &&
+      data.fontId is string && data.fontId.size() >= 1 && data.fontId.size() <= 40 && data.fontId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      isValidAnimation(data.animationId) &&
+      isValidAspectRatio(data.aspectRatio) &&
+      isValidHex(data.textColor) &&
+      isValidHex(data.strokeColor) &&
+      data.strokeWidth is number && data.strokeWidth >= 0 && data.strokeWidth <= 24 &&
+      data.fontSize is number && data.fontSize >= 24 && data.fontSize <= 160 &&
+      data.durationSec is number && data.durationSec >= 1.5 && data.durationSec <= 10 &&
+      data.bgBoxEnabled is bool &&
+      data.audioPresetId is string && data.audioPresetId.size() >= 1 && data.audioPresetId.size() <= 40 && data.audioPresetId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.isPublic is bool &&
+      isValidId(data.authorId) &&
+      data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidUserPreset(data, ownerUid) {
+      return data.keys().hasAll([
+        'title', 'text', 'fontId', 'animationId', 'aspectRatio',
+        'textColor', 'strokeColor', 'strokeWidth', 'fontSize', 'durationSec',
+        'bgBoxEnabled', 'audioPresetId', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'text', 'fontId', 'animationId', 'aspectRatio',
+        'textColor', 'strokeColor', 'strokeWidth', 'fontSize', 'durationSec',
+        'bgBoxEnabled', 'audioPresetId', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+      data.text is string && data.text.size() >= 1 && data.text.size() <= 280 &&
+      data.fontId is string && data.fontId.size() >= 1 && data.fontId.size() <= 40 && data.fontId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      isValidAnimation(data.animationId) &&
+      isValidAspectRatio(data.aspectRatio) &&
+      isValidHex(data.textColor) &&
+      isValidHex(data.strokeColor) &&
+      data.strokeWidth is number && data.strokeWidth >= 0 && data.strokeWidth <= 24 &&
+      data.fontSize is number && data.fontSize >= 24 && data.fontSize <= 160 &&
+      data.durationSec is number && data.durationSec >= 1.5 && data.durationSec <= 10 &&
+      data.bgBoxEnabled is bool &&
+      data.audioPresetId is string && data.audioPresetId.size() >= 1 && data.audioPresetId.size() <= 40 && data.audioPresetId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.ownerId == ownerUid &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMotionTemplate(data) {
+      return data.keys().hasAll([
+        'title', 'category', 'aspectRatio', 'htmlCode', 'cssCode', 'jsCode',
+        'isPublic', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'category', 'aspectRatio', 'htmlCode', 'cssCode', 'jsCode',
+        'isPublic', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+      isValidCategory(data.category) &&
+      isValidAspectRatio(data.aspectRatio) &&
+      data.htmlCode is string && data.htmlCode.size() >= 1 && data.htmlCode.size() <= 16000 &&
+      data.cssCode is string && data.cssCode.size() <= 16000 &&
+      data.jsCode is string && data.jsCode.size() <= 16000 &&
+      data.isPublic is bool &&
+      isValidId(data.authorId) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidUserSubscriptionProfile(data, targetUid) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'planType', 'planStatus',
+        'trialStartedAt', 'expiresAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'planType', 'planStatus',
+        'trialStartedAt', 'expiresAt', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.uid == targetUid &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      isValidPlanType(data.planType) &&
+      isValidPlanStatus(data.planStatus) &&
+      data.trialStartedAt is timestamp &&
+      data.expiresAt is timestamp &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMaterialAsset(data) {
+      return data.keys().hasAll([
+        'title', 'kind', 'aspectRatio', 'imageDataUrl', 'isPublic',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'kind', 'aspectRatio', 'imageDataUrl', 'isPublic',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+      isValidMaterialKind(data.kind) &&
+      isValidAspectRatio(data.aspectRatio) &&
+      data.imageDataUrl is string && data.imageDataUrl.size() >= 10 && data.imageDataUrl.size() <= 350000 &&
+      data.isPublic is bool &&
+      isValidId(data.authorId) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // User Google profiles & subscription permissions (PII isolated)
+    match /users/{userId} {
+      allow get: if isVerified() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserSubscriptionProfile(incoming(), userId) &&
+        incoming().email == request.auth.token.email &&
+        incoming().planType == 'trial' &&
+        incoming().planStatus == 'active' &&
+        incoming().trialStartedAt == request.time &&
+        incoming().expiresAt >= request.time + duration.value(6, 'd') &&
+        incoming().expiresAt <= request.time + duration.value(8, 'd') &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidUserSubscriptionProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().trialStartedAt == existing().trialStartedAt &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'planType', 'planStatus', 'expiresAt', 'updatedAt'
+            ])
+          ) ||
+          (
+            request.auth.uid == userId &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Cloud-synced overlay templates
+    match /templates/{templateId} {
+      allow get: if isValidId(templateId) && (
+        existing().isPublic == true ||
+        (isSignedIn() && existing().authorId == request.auth.uid) ||
+        isAdmin()
+      );
+
+      allow list: if existing().isPublic == true ||
+        (isSignedIn() && existing().authorId == request.auth.uid) ||
+        isAdmin();
+
+      allow create: if isVerified() &&
+        isValidId(templateId) &&
+        isValidTemplate(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(templateId) &&
+        isValidTemplate(incoming()) &&
+        (existing().authorId == request.auth.uid || isAdmin()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'text', 'fontId', 'animationId', 'aspectRatio',
+          'textColor', 'strokeColor', 'strokeWidth', 'fontSize', 'durationSec',
+          'bgBoxEnabled', 'audioPresetId', 'isPublic', 'updatedAt'
+        ]);
+
+      allow delete: if isVerified() &&
+        isValidId(templateId) &&
+        (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    // Admin-authored HTML/CSS/JS motion templates for mobile WebView
+    match /admin_motion_templates/{templateId} {
+      allow get: if isValidId(templateId) && (
+        existing().isPublic == true ||
+        (isSignedIn() && existing().authorId == request.auth.uid) ||
+        isAdmin()
+      );
+
+      allow list: if existing().isPublic == true ||
+        (isSignedIn() && existing().authorId == request.auth.uid) ||
+        isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(templateId) &&
+        isValidMotionTemplate(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(templateId) &&
+        isValidMotionTemplate(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'aspectRatio', 'htmlCode', 'cssCode', 'jsCode',
+          'isPublic', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(templateId);
+    }
+
+    // Admin-uploaded photo backdrops & design materials
+    match /materials/{materialId} {
+      allow get: if isValidId(materialId) && (
+        existing().isPublic == true ||
+        isAdmin()
+      );
+
+      allow list: if existing().isPublic == true || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(materialId) &&
+        isValidMaterialAsset(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(materialId) &&
+        isValidMaterialAsset(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'kind', 'aspectRatio', 'imageDataUrl', 'isPublic', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(materialId);
+    }
+
+    // Private user presets
+    match /users/{userId}/presets/{presetId} {
+      allow get: if isVerified() && isValidId(userId) && isValidId(presetId) && request.auth.uid == userId;
+      allow list: if isVerified() && isValidId(userId) && request.auth.uid == userId && existing().ownerId == userId;
+
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isValidId(presetId) &&
+        request.auth.uid == userId &&
+        isValidUserPreset(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidId(presetId) &&
+        request.auth.uid == userId &&
+        isValidUserPreset(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'text', 'fontId', 'animationId', 'aspectRatio',
+          'textColor', 'strokeColor', 'strokeWidth', 'fontSize', 'durationSec',
+          'bgBoxEnabled', 'audioPresetId', 'updatedAt'
+        ]);
+
+      allow delete: if isVerified() && isValidId(userId) && isValidId(presetId) && request.auth.uid == userId;
+    }
+
+    // Connection validation document
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}
